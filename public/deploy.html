@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bounty AI | Deploy Tool</title>
+<style>
+  :root{
+    --bg-0:#040409;
+    --panel:#0a0a16;
+    --panel-line:rgba(120,110,255,0.12);
+    --blue:#3257e8;
+    --purple:#7c3aed;
+    --pink:#a93dff;
+    --grad: linear-gradient(135deg,var(--blue),var(--purple) 55%,var(--pink));
+    --text-0:#e9eaf8;
+    --text-1:#8d92bb;
+    --text-2:#5a5e85;
+    --ok:#2fd690;
+    --err:#ff6a6a;
+    --display:'Sora',sans-serif;
+    --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg-0);
+    color:var(--text-0);
+    font-family:var(--display);
+    min-height:100vh;
+    padding:40px 18px 80px;
+  }
+  .wrap{max-width:560px;margin:0 auto;}
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;color:var(--text-1);
+    margin-bottom:24px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .brand-mark{
+    width:36px;height:36px;border-radius:10px;
+    background:var(--grad);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:#fff;
+    box-shadow:0 0 18px rgba(124,58,237,0.35);
+  }
+  h1{font-size:24px;margin:0 0 6px;}
+  .sub{color:var(--text-1);font-size:14px;margin:0 0 28px;line-height:1.6;}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--panel-line);
+    border-radius:16px;
+    padding:24px;
+    margin-bottom:18px;
+  }
+  .card h3{margin:0 0 4px;font-size:15px;}
+  .card .hint{font-size:12.5px;color:var(--text-2);margin:0 0 16px;line-height:1.6;}
+
+  label{display:block;font-size:12.5px;color:var(--text-1);margin-bottom:6px;}
+  input[type="text"], input[type="password"]{
+    width:100%;
+    padding:11px 13px;
+    border-radius:10px;
+    border:1px solid var(--panel-line);
+    background:#070710;
+    color:var(--text-0);
+    font-size:13.5px;
+    margin-bottom:16px;
+    font-family:var(--mono);
+    outline:none;
+  }
+  input:focus{border-color:rgba(124,58,237,0.5);}
+
+  .drop-zone{
+    border:1.5px dashed var(--panel-line);
+    border-radius:14px;
+    padding:30px 16px;
+    text-align:center;
+    cursor:pointer;
+    margin-bottom:16px;
+    transition:border-color .15s, background .15s;
+  }
+  .drop-zone:hover, .drop-zone.drag{border-color:rgba(124,58,237,0.6);background:rgba(124,58,237,0.04);}
+  .drop-zone svg{width:30px;height:30px;color:var(--text-2);margin-bottom:10px;}
+  .drop-zone p{margin:0;font-size:13.5px;color:var(--text-1);}
+  .drop-zone span{display:block;font-size:11.5px;color:var(--text-2);margin-top:4px;}
+  #fileName{font-size:12.5px;color:var(--ok);margin-top:8px;display:none;}
+
+  .btn{
+    width:100%;
+    padding:13px;
+    border-radius:11px;
+    border:none;
+    background:var(--grad);
+    color:#fff;
+    font-size:14.5px;
+    font-weight:700;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .loader{
+    width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);
+    border-top-color:#fff;border-radius:50%;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .status-box{
+    margin-top:16px;
+    padding:14px;
+    border-radius:10px;
+    font-size:13px;
+    line-height:1.6;
+    display:none;
+  }
+  .status-box.show{display:block;}
+  .status-box.success{background:rgba(47,214,144,0.08);border:1px solid rgba(47,214,144,0.3);color:var(--ok);}
+  .status-box.error{background:rgba(255,106,106,0.08);border:1px solid rgba(255,106,106,0.3);color:var(--err);}
+  .status-box a{color:var(--ok);text-decoration:underline;}
+
+  .steps{padding-left:18px;margin:0;font-size:13px;color:var(--text-1);line-height:1.9;}
+  .steps a{color:#a9b6ff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="/">&larr; Kembali ke Chat</a>
+  <div class="brand">
+    <div class="brand-mark">B</div>
+    <div>
+      <h1 style="margin:0;">Deploy Tool</h1>
+    </div>
+  </div>
+  <p class="sub">Upload file .zip source code website kamu, masukkan Vercel Token milik kamu sendiri, lalu klik Deploy. Bounty AI akan mengurus sisanya.</p>
+
+  <div class="card">
+    <h3>1. Vercel Token kamu</h3>
+    <p class="hint">
+      Token dipakai sekali untuk request ini saja dan tidak disimpan di server kami.
+      Belum punya token? <a href="https://vercel.com/account/tokens" target="_blank" style="color:#a9b6ff;">Buat di sini</a> (klik "Create Token").
+    </p>
+    <label>Vercel Access Token</label>
+    <input type="password" id="vercelToken" placeholder="••••••••••••••••••••">
+
+    <label>Nama Project</label>
+    <input type="text" id="projectName" placeholder="contoh: website-saya-keren">
+  </div>
+
+  <div class="card">
+    <h3>2. Upload Source Code (.zip)</h3>
+    <p class="hint">Zip harus berisi langsung file-file website (index.html dst di root zip, bukan di dalam subfolder).</p>
+
+    <div class="drop-zone" id="dropZone">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <p>Klik untuk pilih file .zip, atau drag & drop di sini</p>
+      <span>Maksimal ukuran 10MB</span>
+    </div>
+    <input type="file" id="fileInput" accept=".zip" style="display:none;">
+    <div id="fileName"></div>
+  </div>
+
+  <button class="btn" id="deployBtn" disabled>
+    🚀 Deploy ke Vercel
+  </button>
+
+  <div class="status-box" id="statusBox"></div>
+
+  <div class="card" style="margin-top:24px;">
+    <h3>Cara dapat Vercel Token</h3>
+    <ol class="steps">
+      <li>Buka <a href="https://vercel.com/account/tokens" target="_blank">vercel.com/account/tokens</a></li>
+      <li>Klik "Create Token", beri nama bebas (misal "bounty-ai")</li>
+      <li>Pilih scope "Full Account", klik Create</li>
+      <li>Copy token yang muncul, paste ke form di atas</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Library untuk baca file zip di browser -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileNameEl = document.getElementById('fileName');
+const deployBtn = document.getElementById('deployBtn');
+const statusBox = document.getElementById('statusBox');
+const vercelTokenInput = document.getElementById('vercelToken');
+const projectNameInput = document.getElementById('projectName');
+
+let selectedZipFile = null;
+
+dropZone.addEventListener('click', ()=> fileInput.click());
+dropZone.addEventListener('dragover', e=>{ e.preventDefault(); dropZone.classList.add('drag'); });
+dropZone.addEventListener('dragleave', ()=> dropZone.classList.remove('drag'));
+dropZone.addEventListener('drop', e=>{
+  e.preventDefault();
+  dropZone.classList.remove('drag');
+  if(e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e=>{
+  if(e.target.files.length) handleFile(e.target.files[0]);
+});
+
+function handleFile(file){
+  if(!file.name.endsWith('.zip')){
+    alert('File harus berformat .zip');
+    return;
+  }
+  if(file.size > 10 * 1024 * 1024){
+    alert('Ukuran file maksimal 10MB');
+    return;
+  }
+  selectedZipFile = file;
+  fileNameEl.textContent = '✓ ' + file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)';
+  fileNameEl.style.display = 'block';
+  checkReady();
+}
+
+function checkReady(){
+  deployBtn.disabled = !(selectedZipFile && vercelTokenInput.value.trim() && projectNameInput.value.trim());
+}
+vercelTokenInput.addEventListener('input', checkReady);
+projectNameInput.addEventListener('input', checkReady);
+
+// SHA-1 hash diperlukan oleh Vercel API untuk tiap file
+async function sha1Hex(buffer){
+  const hashBuffer = await crypto.subtle.digest('SHA-1', buffer);
+  return Array.from(new Uint8Array(hashBuffer)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function arrayBufferToBase64(buffer){
+  let binary = '';
+  const bytes = new Uint8Array(buffer);
+  for(let i=0;i<bytes.byteLength;i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+deployBtn.addEventListener('click', async ()=>{
+  statusBox.className = 'status-box show';
+  statusBox.textContent = 'Membaca isi file zip...';
+  deployBtn.disabled = true;
+  deployBtn.innerHTML = '<span class="loader"></span> Memproses...';
+
+  try{
+    const zip = await JSZip.loadAsync(selectedZipFile);
+    const files = [];
+
+    for(const [path, entry] of Object.entries(zip.files)){
+      if(entry.dir) continue;
+      // Lewati file/folder yang tidak perlu ikut deploy
+      if(path.startsWith('__MACOSX') || path.startsWith('.git/') || path === '.DS_Store') continue;
+
+      const buffer = await entry.async('arraybuffer');
+      const sha = await sha1Hex(buffer);
+      const base64 = arrayBufferToBase64(buffer);
+
+      files.push({
+        file: path,
+        sha: sha,
+        size: buffer.byteLength,
+        content: base64
+      });
+    }
+
+    if(files.length === 0){
+      throw new Error('Zip kosong atau tidak ada file yang valid di dalamnya.');
+    }
+
+    statusBox.textContent = `Mengupload ${files.length} file dan membuat deployment di Vercel...`;
+
+    const res = await fetch('/api/deploy', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        vercelToken: vercelTokenInput.value.trim(),
+        projectName: projectNameInput.value.trim(),
+        files: files
+      })
+    });
+
+    const data = await res.json();
+
+    if(!res.ok){
+      throw new Error(data.error || 'Deploy gagal.');
+    }
+
+    statusBox.className = 'status-box show success';
+    statusBox.innerHTML = `✅ Deploy berhasil!<br><br>URL: <a href="${data.url}" target="_blank">${data.url}</a><br><br>Status: ${data.readyState || 'Processing'}. Mungkin perlu beberapa saat sampai benar-benar online.`;
+
+  } catch(err){
+    statusBox.className = 'status-box show error';
+    statusBox.textContent = '❌ ' + err.message;
+  } finally{
+    deployBtn.disabled = false;
+    deployBtn.innerHTML = '🚀 Deploy ke Vercel';
+    checkReady();
+  }
+});
+</script>
+</body>
+</html>
